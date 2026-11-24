@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-aurix-bg text-aurix-white antialiased font-sans overflow-x-hidden selection:bg-aurix-primary/40 selection:text-aurix-sakura;
+    background-color: #080D18;
+  }
+}
+
+/* Custom Japanese Midnight Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(8, 13, 24, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(22, 119, 255, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 217, 255, 0.6);
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(16, 24, 39, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(22, 119, 255, 0.16);
+}
+
+.glass-panel-interactive {
+  background: rgba(16, 24, 39, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(22, 119, 255, 0.16);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel-interactive:hover {
+  border-color: rgba(0, 217, 255, 0.45);
+  box-shadow: 0 0 20px rgba(0, 217, 255, 0.15);
+  background: rgba(16, 24, 39, 0.85);
+}
+
+.sakura-border {
+  border-color: rgba(255, 183, 201, 0.3);
+}
+
+/* KaTeX custom styles */
+.katex-display {
+  margin: 0.8em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4em 0;
+}
