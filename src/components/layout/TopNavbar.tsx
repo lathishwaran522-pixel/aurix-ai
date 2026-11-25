@@ -37,10 +37,11 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   const models = [
-    { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash (Ultra Fast)', provider: 'Google' },
     { id: 'claude-3-5-sonnet', name: 'Claude 3.5 Sonnet (Deep Reasoning)', provider: 'Anthropic' },
+    { id: 'aurix-lora-aurix-companion-finance-v2', name: 'AURIX Companion & Finance LoRA v2 (Trained)', provider: 'AURIX Lab' },
+    { id: 'aurix-lora-finance-starter', name: 'AURIX LoRA Finance Model (Starter Pack)', provider: 'AURIX Lab' },
+    { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash (Ultra Fast)', provider: 'Google' },
     { id: 'gpt-4o', name: 'GPT-4o Omnimodal', provider: 'OpenAI' },
-    { id: 'aurix-lora-v2', name: 'AURIX LoRA Fine-Tuned Financial Model', provider: 'AURIX Lab' },
     { id: 'vllm-local', name: 'vLLM Local Offline Inference Engine', provider: 'Local Compute' },
   ];
 

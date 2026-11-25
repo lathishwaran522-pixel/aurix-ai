@@ -56,7 +56,7 @@ export const App: React.FC = () => {
 
   // AI State
   const [mode, setMode] = useState<AIMode>('student');
-  const [selectedModel, setSelectedModel] = useState<string>('gemini-2.5-flash');
+  const [selectedModel, setSelectedModel] = useState<string>('claude-3-5-sonnet');
   const [activeAgent, setActiveAgent] = useState<AgentType>('supervisor');
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
 
@@ -80,6 +80,7 @@ export const App: React.FC = () => {
   };
 
   const handleSendMessage = async (content: string, attachments?: any[]) => {
+    const priorMessages = [...messages];
     const userMsg: ChatMessage = {
       id: Date.now().toString(),
       role: 'user',
@@ -95,12 +96,13 @@ export const App: React.FC = () => {
     const classified = AgentSupervisor.classifyIntent(content, mode);
     setActiveAgent(classified.agent);
 
-    // Simulate verified reasoning pipeline
-    setTimeout(async () => {
-      const response = await AgentSupervisor.processQuery(content, mode, selectedModel);
+    try {
+      const response = await AgentSupervisor.processQuery(content, mode, selectedModel, priorMessages);
+      if (response.agent) setActiveAgent(response.agent);
       setMessages((prev) => [...prev, response]);
+    } finally {
       setIsStreaming(false);
-    }, 700);
+    }
   };
 
   const handleVoiceInput = (text: string) => {
