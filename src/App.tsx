@@ -22,6 +22,8 @@ import { SettingsWorkspace } from './components/workspaces/SettingsWorkspace';
 
 import { UserProfile, AIMode, AgentType, ChatMessage } from './types';
 import { AgentSupervisor } from './services/agentSupervisor';
+import { AuthService, AuthSession } from './services/authService';
+import { LoginPage } from './components/auth/LoginPage';
 
 export const App: React.FC = () => {
   // Check if intro has been viewed
@@ -35,24 +37,48 @@ export const App: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [voiceModalOpen, setVoiceModalOpen] = useState<boolean>(false);
 
+  // Auth Session State
+  const [authSession, setAuthSession] = useState<AuthSession | null>(() => AuthService.getSession());
+
   // User Profile
-  const [user, setUser] = useState<UserProfile>({
-    id: 'usr-owner-001',
-    name: 'Alexander Cross',
-    email: 'owner@aurix.ai',
-    role: 'owner', // 'owner' | 'admin' | 'public'
-    preferences: {
-      language: 'en-US',
-      curriculum: 'CBSE',
-      educationLevel: 'intermediate',
-      voiceEnabled: true,
-      voiceId: 'aurix-jarvis-default',
-      wakeWord: true,
-      animationQuality: 'standard', // 'low' | 'standard' | 'high'
-      reducedMotion: false,
-      soundEffects: true
-    }
+  const [user, setUser] = useState<UserProfile>(() => {
+    const existing = AuthService.getSession();
+    return {
+      id: existing?.user.id || 'usr-owner-001',
+      name: existing?.user.name || 'Lathishwaran',
+      email: existing?.user.email || 'lathishwaran522@gmail.com',
+      role: existing?.user.role || 'owner',
+      preferences: {
+        language: 'en-US',
+        curriculum: 'CBSE',
+        educationLevel: 'intermediate',
+        voiceEnabled: true,
+        voiceId: 'aurix-jarvis-default',
+        wakeWord: true,
+        animationQuality: 'standard',
+        reducedMotion: false,
+        soundEffects: true
+      }
+    };
   });
+
+  const handleAuthenticated = (session: AuthSession) => {
+    setAuthSession(session);
+    setUser((prev) => ({
+      ...prev,
+      id: session.user.id,
+      name: session.user.name,
+      email: session.user.email,
+      role: session.user.role,
+    }));
+  };
+
+  const handleLogout = () => {
+    AuthService.logout();
+    setAuthSession(null);
+    setMessages([]);
+    setCurrentTab('dashboard');
+  };
 
   // AI State
   const [mode, setMode] = useState<AIMode>('student');
@@ -134,7 +160,12 @@ export const App: React.FC = () => {
       {/* 3. Prologue Introduction Sequence */}
       {showIntro && <CinematicIntro onComplete={handleCompleteIntro} />}
 
-      {/* 4. Left Sidebar Navigation */}
+      {/* 3.5 Authentication Gate */}
+      {!showIntro && !authSession ? (
+        <LoginPage onAuthenticated={handleAuthenticated} />
+      ) : (
+        <>
+          {/* 4. Left Sidebar Navigation */}
       <Sidebar
         currentTab={currentTab}
         onSelectTab={setCurrentTab}
@@ -161,6 +192,7 @@ export const App: React.FC = () => {
           onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
           selectedModel={selectedModel}
           onSelectModel={setSelectedModel}
+          onLogout={handleLogout}
         />
 
         {/* Central Workspace Router */}
@@ -219,6 +251,8 @@ export const App: React.FC = () => {
         onVoiceInput={handleVoiceInput}
         isProcessing={isStreaming}
       />
+        </>
+      )}
     </div>
   );
 };

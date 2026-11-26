@@ -10,7 +10,8 @@ import {
   Cpu,
   Layers,
   ShieldCheck,
-  ChevronDown
+  ChevronDown,
+  LogOut
 } from 'lucide-react';
 import { AIMode, UserProfile } from '../../types';
 
@@ -22,6 +23,7 @@ interface TopNavbarProps {
   onToggleMobileMenu: () => void;
   selectedModel: string;
   onSelectModel: (model: string) => void;
+  onLogout?: () => void;
 }
 
 export const TopNavbar: React.FC<TopNavbarProps> = ({
@@ -32,6 +34,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   onToggleMobileMenu,
   selectedModel,
   onSelectModel,
+  onLogout,
 }) => {
   const [modelDropdownOpen, setModelDropdownOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -165,6 +168,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             <span className="text-xs font-semibold text-aurix-white leading-tight">{user.name}</span>
             <span className="text-[10px] font-mono text-aurix-cyan uppercase tracking-wider">{user.role}</span>
           </div>
+          {onLogout && (
+            <button
+              onClick={onLogout}
+              className="ml-1 p-1.5 rounded-lg text-aurix-muted hover:text-rose-300 hover:bg-rose-500/10 transition-colors"
+              title="Sign Out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
     </header>

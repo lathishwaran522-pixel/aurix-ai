@@ -210,25 +210,31 @@ export class AgentSupervisor {
       };
     }
 
-    // E. OOV-Aware TF-IDF Retrieval on Unified Trained Corpus (aurix_training_dataset.jsonl + finance pack)
-    let trainedMatch = matchTrainedQuestion(text, 0.55);
-    if (!trainedMatch && history.length > 0) {
-      const priorText = history.slice(-2).map((m) => m.content).join(' ');
-      trainedMatch = matchTrainedQuestion(`${priorText} ${text}`, 0.58);
-    }
+    // E. OOV-Aware TF-IDF Retrieval on Unified Trained Corpus
+    const priorText = history.slice(-2).map((m) => m.content).join(' ');
+    const trainedMatch = matchTrainedQuestion(text, priorText, 0.55);
 
     if (trainedMatch) {
-      const isCompanion = (trainedMatch.status || '').includes('companion');
-      const domainLabel = trainedMatch.domain.replace('_', ' ').toUpperCase();
+      const entry = trainedMatch.entry;
+      const isCompanion = (entry.status || '').includes('companion');
+      const domainLabel = entry.domain.replace(/_/g, ' ').toUpperCase();
       return {
         id,
         role: 'assistant',
         content: isCompanion
-          ? trainedMatch.answer
-          : `${trainedMatch.answer}\n\n---\n*Verified via AURIX Trained Domain Knowledge (${domainLabel})*`,
+          ? entry.answer
+          : `${entry.answer}\n\n---\n*Verified via AURIX Trained Domain Knowledge (${domainLabel}, match ${Math.round(trainedMatch.score * 100)}%)*`,
         timestamp,
         mode,
-        agent: isCompanion ? 'supervisor' : ((trainedMatch.domain === 'business_studies' ? 'business' : trainedMatch.domain) as AgentType),
+        agent: isCompanion
+          ? 'supervisor'
+          : ((entry.domain === 'business_studies'
+              ? 'business'
+              : entry.domain === 'nism_sebi_regulations' || entry.domain === 'nism_sebi_investing'
+                ? 'market'
+                : entry.domain === 'stem_science' || entry.domain === 'computer_science_fullstack'
+                  ? 'teacher'
+                  : entry.domain) as AgentType),
         model: 'aurix-lora-aurix-companion-finance-v2'
       };
     }
@@ -285,7 +291,7 @@ export class AgentSupervisor {
     return {
       id,
       role: 'assistant',
-      content: `I want to be honest with you regarding **"${text}"**: I'm currently running in offline local mode (without a live backend Claude/Gemini API connection active for this request), so I don't have open-ended generative coverage for that exact topic.\n\nIf you connect your **Claude API key** in **Settings** (and ensure the backend is connected), I can discuss any topic seamlessly—or ask me any Accountancy, Economics, or Finance calculation right now!`,
+      content: `I could not answer **"${text}"** from my verified knowledge base without guessing.\n\nIf you connect your **Claude API key** in **Settings** (or via the backend .env), I can answer open-ended topics using Claude—or ask me any Accountancy, Finance, NISM/SEBI, Commerce Math, STEM (Physics/Chemistry/Biology/Zoology), or Full-Stack Engineering question!`,
       timestamp,
       mode,
       agent: 'supervisor',
