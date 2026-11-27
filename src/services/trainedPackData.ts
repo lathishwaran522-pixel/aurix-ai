@@ -4234,6 +4234,55 @@ export const TRAINED_PACK_DATA: TrainedEntry[] = [
     "answer": "Under the indirect method, depreciation is added back to accounting profit because it is a non-cash expense. Starting with ₹60,000 profit, the simplified subtotal after this adjustment is ₹68,000 before considering working-capital changes, taxes and other adjustments. This is not necessarily the final operating cash flow.",
     "domain": "finance",
     "status": "held_out_eval"
+  },
+  {
+    "id": "acc_csv_1",
+    "question": "A firm purchased a machine for ₹1,00,000 on April 1, 2024, and spent ₹20,000 on its installation. Depreciation is charged at 10% p.a. under the Straight Line Method (SLM). Calculate depreciation for the year ending March 31, 2025.",
+    "answer": "### Class 11 Accountancy (NCERT / Maharashtra Board) — Numerical Calculation & Journal Entry\n*Framework Source: NCERT Class 11 - Depreciation / Shaalaa Solutions*\n\n**1. How to Identify the Concept:**\nLook for keywords: 'purchased a machine', 'installation', 'depreciation %', 'Straight Line Method', and accounting period dates.\n\n**2. Concept & Rule Connection:**\nApply the Historical Cost Concept (installation costs are capitalized into asset cost) and SLM formula from Class 11 Accounting rules.\n\n**3. Step-by-Step Teacher Explanation:**\nStep 1: Calculate Total Cost of Asset = Purchase Price (₹1,00,000) + Installation Charges (₹20,000) = ₹1,20,000. Step 2: Apply SLM Formula = Total Cost × Rate of Depreciation = ₹1,20,000 × 10% = ₹12,000. Step 3: Journal Entry: Depreciation A/c Dr. ₹12,000 To Machinery A/c ₹12,000.\n\n**4. Final Answer:** **₹12,000**",
+    "domain": "accountancy",
+    "status": "verified_trained"
+  },
+  {
+    "id": "acc_csv_2",
+    "question": "A and B share profits in the ratio of 3:2. They admit C for 1/5th share in future profits. Calculate the new profit-sharing ratio.",
+    "answer": "### Class 12 Accountancy (Partnership Accounts) — Ratio & Goodwill Adjustment\n*Framework Source: Maharashtra State Board / NCERT Class 12*\n\n**1. How to Identify the Concept:**\nLook for 'share profits in ratio', 'admit [Partner]', and 'new profit-sharing ratio' without any specific sacrifice clause.\n\n**2. Concept & Rule Connection:**\nUse Class 12 Reconstitution of Partnership rules: assume total profit = 1, deduct incoming partner's share, and distribute the remainder in the old ratio.\n\n**3. Step-by-Step Teacher Explanation:**\nStep 1: Let Total Profit = 1. Step 2: Remaining share after C's 1/5th share = 1 - 1/5 = 4/5. Step 3: A's New Share = 3/5 of 4/5 = 12/25. Step 4: B's New Share = 2/5 of 4/5 = 8/25. Step 5: C's Share = 1/5 = 5/25.\n\n**4. Final Answer:** **12 : 8 : 5**",
+    "domain": "accountancy",
+    "status": "verified_trained"
+  },
+  {
+    "id": "acc_csv_3",
+    "question": "Ravi and Kishan are partners sharing profits in the ratio of 3:2. They admit Mohan for a 1/4th share in future profits, which he acquires equally from Ravi and Kishan. Mohan brings in ₹40,000 as his share of goodwill in cash. Pass the necessary journal entries.",
+    "answer": "### Partnership Accounts — Admission — Sacrificing Ratio & Goodwill Treatment\n*Framework Source: NCERT Class 12 / Maharashtra State Board*\n\n**1. How to Identify the Concept:**\nLook for 'admit [Partner]', 'acquires equally from', and 'brings in goodwill in cash'.\n\n**2. Concept & Rule Connection:**\nApply Class 12 Partnership Accounting rules: (1) Calculate Sacrificing Ratio from acquisition terms, and (2) Distribute premium for goodwill among sacrificing partners in sacrificing ratio.\n\n**3. Step-by-Step Teacher Explanation:**\nStep 1: Ravi sacrifices 1/8 and Kishan sacrifices 1/8. Sacrificing Ratio = 1:1. Step 2: Cash/Bank A/c Dr. ₹40,000 To Premium for Goodwill A/c ₹40,000. Step 3: Premium for Goodwill A/c Dr. ₹40,000 To Ravi's Capital A/c ₹20,000, To Kishan's Capital A/c ₹20,000.\n\n**4. Final Answer:** **Sacrificing Ratio = 1:1; Goodwill credited ₹20,000 each to Ravi and Kishan.**",
+    "domain": "accountancy",
+    "status": "verified_trained"
+  },
+  {
+    "id": "acc_csv_4",
+    "question": "At the time of admission of a new partner, machinery (book value ₹1,50,000) is found to be undervalued by 20%, and a provision for doubtful debts of 5% is to be created on debtors of ₹60,000. Calculate the net profit or loss on revaluation.",
+    "answer": "### Partnership Accounts — Revaluation — Revaluation of Assets & Liabilities\n*Framework Source: NCERT Class 12 / Shaalaa Solutions*\n\n**1. How to Identify the Concept:**\nKeywords: 'undervalued by %', 'provision for doubtful debts', and 'revaluation'.\n\n**2. Concept & Rule Connection:**\nApply NCERT Revaluation Account rules: asset value increases are credited, provisions are debited. Undervalued by 20% means book value is 80% of true value.\n\n**3. Step-by-Step Teacher Explanation:**\nStep 1: True Value of Machinery = 1,50,000 / 0.80 = ₹1,87,500 (Gain of ₹37,500). Step 2: Provision for Doubtful Debts = ₹60,000 × 5% = ₹3,000 (Loss). Step 3: Net Revaluation Profit = ₹37,500 - ₹3,000 = ₹34,500.\n\n**4. Final Answer:** **₹34,500**",
+    "domain": "accountancy",
+    "status": "verified_trained"
+  },
+  {
+    "id": "acc_csv_5",
+    "question": "A company reports a Net Profit after Tax of ₹5,00,000. During the year, Depreciation charged was ₹80,000, Loss on Sale of Furniture was ₹15,000, Trade Receivables increased by ₹45,000, and Trade Payables increased by ₹20,000. Calculate Cash Flow from Operating Activities (Indirect Method).",
+    "answer": "### Company Accounts & Cash Flow — Cash Flow from Operating Activities\n*Framework Source: NCERT Class 12 Part II / Screener / Moneycontrol*\n\n**1. How to Identify the Concept:**\nPresence of 'Net Profit', non-cash expenses ('Depreciation'), non-operating losses ('Loss on Sale'), and working capital changes ('Receivables/Payables increased').\n\n**2. Concept & Rule Connection:**\nConnect Class 12 AS-3 (Cash Flow Statement) rules with Screener/Moneycontrol cash flow analysis: add back non-cash charges, deduct current asset increases, add current liability increases.\n\n**3. Step-by-Step Teacher Explanation:**\nStep 1: Net Profit = ₹5,00,000. Step 2: Add Depreciation (₹80,000) and Loss on Sale (₹15,000) -> Operating Profit before WC = ₹5,95,000. Step 3: Less Increase in Receivables (-₹45,000), Add Increase in Payables (+₹20,000). Final Cash Flow = ₹5,70,000.\n\n**4. Final Answer:** **₹5,70,000**",
+    "domain": "accountancy",
+    "status": "verified_trained"
+  },
+  {
+    "id": "acc_csv_6",
+    "question": "Using Screener data, a manufacturing firm has Current Assets of ₹12,00,000 (including Inventory of ₹5,00,000) and Current Liabilities of ₹6,00,000. Evaluate its short-term liquidity using Current Ratio and Quick Ratio.",
+    "answer": "### Financial Ratios & Valuation — Working Capital & Liquidity Health\n*Framework Source: Investopedia / Screener / Moneycontrol*\n\n**1. How to Identify the Concept:**\nKeywords: 'Current Assets', 'Inventory', 'Current Liabilities', 'Current Ratio', and 'Quick Ratio'.\n\n**2. Concept & Rule Connection:**\nCombine Class 12 Accounting Ratios formulas with Investopedia/Moneycontrol liquidity benchmarks (Ideal Current Ratio = 2:1; Ideal Quick Ratio = 1:1).\n\n**3. Step-by-Step Teacher Explanation:**\nStep 1: Current Ratio = 12,00,000 / 6,00,000 = 2.0 : 1. Step 2: Quick Assets = 12,00,000 - 5,00,000 = ₹7,00,000. Step 3: Quick Ratio = 7,00,000 / 6,00,000 = 1.17 : 1. Both ratios indicate healthy liquidity.\n\n**4. Final Answer:** **Current Ratio = 2:1, Quick Ratio = 1.17:1**",
+    "domain": "accountancy",
+    "status": "verified_trained"
+  },
+  {
+    "id": "acc_csv_7",
+    "question": "A newly listed company on the NSE has a promoter shareholding of 82% after its IPO. What regulatory requirement applies to this shareholding structure under SEBI norms?",
+    "answer": "### Market Regulation & Compliance — Regulatory Rule & Investor Protection\n*Framework Source: SEBI Guidelines*\n\n**1. How to Identify the Concept:**\nKeywords: 'listed company', 'promoter shareholding %', and 'SEBI norms'.\n\n**2. Concept & Rule Connection:**\nCross-reference with SEBI Listing Regulations and Minimum Public Shareholding (MPS) rules.\n\n**3. Step-by-Step Teacher Explanation:**\nStep 1: SEBI mandates a Minimum Public Shareholding (MPS) of 25%, capping promoter holding at 75%. Step 2: At 82%, public shareholding is 18%, causing a 7% shortfall. Step 3: Promoters must dilute 7% within the stipulated timeframe.\n\n**4. Final Answer:** **Promoters must dilute at least 7% to comply with SEBI's 25% Minimum Public Shareholding mandate.**",
+    "domain": "accountancy",
+    "status": "verified_trained"
   }
 ];
 
