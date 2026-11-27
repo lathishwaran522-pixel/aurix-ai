@@ -5,6 +5,63 @@ import { matchTrainedQuestion } from './trainedPackData';
 
 export class AgentSupervisor {
   /**
+   * Safe recursive-descent arithmetic evaluator (no eval/Function).
+   */
+  static safeEvalArithmetic(expr: string): number | null {
+    const tokens = expr.replace(/\s+/g, '').match(/\d+(?:\.\d+)?|[+\-*/()]/g);
+    if (!tokens || tokens.join('') !== expr.replace(/\s+/g, '')) return null;
+    let pos = 0;
+
+    const parseExpr = (): number => {
+      let left = parseTerm();
+      while (tokens[pos] === '+' || tokens[pos] === '-') {
+        const op = tokens[pos++];
+        const right = parseTerm();
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    };
+
+    const parseTerm = (): number => {
+      let left = parseFactor();
+      while (tokens[pos] === '*' || tokens[pos] === '/') {
+        const op = tokens[pos++];
+        const right = parseFactor();
+        left = op === '*' ? left * right : left / right;
+      }
+      return left;
+    };
+
+    const parseFactor = (): number => {
+      if (tokens[pos] === '+') {
+        pos++;
+        return parseFactor();
+      }
+      if (tokens[pos] === '-') {
+        pos++;
+        return -parseFactor();
+      }
+      if (tokens[pos] === '(') {
+        pos++;
+        const val = parseExpr();
+        if (tokens[pos] !== ')') throw new Error('Unmatched parenthesis');
+        pos++;
+        return val;
+      }
+      const numStr = tokens[pos++];
+      if (numStr === undefined || !/^\d+(?:\.\d+)?$/.test(numStr)) throw new Error('Unexpected token');
+      return parseFloat(numStr);
+    };
+
+    try {
+      const res = parseExpr();
+      return pos === tokens.length ? res : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
    * Intelligently routes the user prompt to the most specialized agent.
    */
   static classifyIntent(prompt: string, mode: AIMode): { agent: AgentType; subCategory: string } {
@@ -208,6 +265,49 @@ export class AgentSupervisor {
           verification: { isVerified: true, status: 'VERIFIED', message: 'Break-even verified.' }
         }
       };
+    }
+
+    // D2. General Arithmetic & Percentage Evaluator (e.g., "22+33", "15% of 2400")
+    const pctMatch = lower.match(/(\d+(?:\.\d+)?)\s*%\s*of\s*([\d,]+(?:\.\d+)?)/);
+    if (pctMatch) {
+      const pctVal = parseFloat(pctMatch[1]);
+      const baseVal = parseFloat(pctMatch[2].replace(/,/g, ''));
+      const resVal = (pctVal / 100) * baseVal;
+      const formatted = Number.isInteger(resVal) ? resVal.toLocaleString() : Number(resVal.toFixed(4)).toLocaleString();
+      return {
+        id,
+        role: 'assistant',
+        content: `**${pctVal}% of ${baseVal.toLocaleString()}** = **${formatted}**`,
+        timestamp,
+        mode,
+        agent: 'finance',
+        model,
+        structuredData: {
+          finalAnswer: formatted,
+          verification: { isVerified: true, status: 'VERIFIED', message: 'Deterministic math engine verified.' }
+        }
+      };
+    }
+
+    const exprCandidate = lower.replace(/^(what is|calculate|solve|evaluate|compute|find)\s+/i, '').replace(/[?=]+$/g, '').trim();
+    if (/^[\d\s+\-*/().]+$/.test(exprCandidate) && /[+\-*/]/.test(exprCandidate)) {
+      const evaluated = AgentSupervisor.safeEvalArithmetic(exprCandidate);
+      if (evaluated !== null && Number.isFinite(evaluated)) {
+        const formatted = Number.isInteger(evaluated) ? evaluated.toLocaleString() : Number(evaluated.toFixed(6)).toLocaleString();
+        return {
+          id,
+          role: 'assistant',
+          content: `**${exprCandidate}** = **${formatted}**`,
+          timestamp,
+          mode,
+          agent: 'accountancy',
+          model,
+          structuredData: {
+            finalAnswer: formatted,
+            verification: { isVerified: true, status: 'VERIFIED', message: 'Deterministic arithmetic verified.' }
+          }
+        };
+      }
     }
 
     // E. OOV-Aware TF-IDF Retrieval on Unified Trained Corpus
