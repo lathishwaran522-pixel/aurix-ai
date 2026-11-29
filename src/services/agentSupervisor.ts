@@ -289,6 +289,68 @@ Please type your specific science question for a detailed explanation!`;
   }
 
   /**
+   * Agentic Voice & Task Playbooks (WhatsApp, Instagram, Git, Vercel, Fitness Tools).
+   * Follows the strict protocol: Understood -> Plan -> Result (honest tool status) -> Next step.
+   */
+  static handleAgenticPlaybook(text: string, lower: string): string | null {
+    // 1. WhatsApp / Messaging apps
+    if (/\b(whatsapp|telegram|sms|text message|dm)\b/.test(lower) && /\b(open|send|message|write|draft|reply)\b/.test(lower)) {
+      return `1. **Understood:** I understand you want me to handle a messaging task ("${text}").
+2. **Plan:**
+   - Identify the exact recipient and message content.
+   - Draft the message for your review before sending.
+   - Check whether a connected messaging tool is available.
+3. **Result:** No WhatsApp or messaging integration is currently connected in this web environment, so I have **not** opened the app or sent any message.
+4. **Next step:** Reply with the **recipient name/number** and **what you want to say**—I will prepare a ready-to-send draft you can copy directly into WhatsApp.`;
+    }
+
+    // 2. Instagram & Social apps
+    if (/\b(instagram|insta|twitter|x\.com|linkedin|facebook)\b/.test(lower) && /\b(open|post|story|comment|follow|dm|upload|publish)\b/.test(lower)) {
+      return `1. **Understood:** I understand you want me to perform an action on a social app ("${text}").
+2. **Plan:**
+   - Confirm the target account, audience, and exact post/caption/DM content.
+   - Generate a preview for your approval before publishing.
+3. **Result:** Social app integrations are not connected in this browser session, so nothing has been posted or published.
+4. **Next step:** Share your topic or goal, and I will draft the **caption, hashtags, or DM preview** for you to review and post manually.`;
+    }
+
+    // 3. Git & Code changes
+    if (/\b(git push|git commit|git status|merge branch|create branch|pull request)\b/.test(lower)) {
+      return `1. **Understood:** I understand you want to perform a Git operation ("${text}").
+2. **Plan:**
+   - Inspect the repository status, current branch, and uncommitted diff.
+   - Run type checks/tests before committing or pushing.
+   - Confirm the target repository and branch before any remote push.
+3. **Result:** Direct shell/Git execution is not attached to the web chat client.
+4. **Next step:** Run \`git status\` in your terminal to inspect changes, or share the exact diff/error here and I will guide you step-by-step.`;
+    }
+
+    // 4. Vercel deployment
+    if (/\b(deploy to vercel|vercel deploy|redeploy|production deploy|preview deploy)\b/.test(lower)) {
+      return `1. **Understood:** I understand you want to deploy a project to Vercel ("${text}").
+2. **Plan:**
+   - Verify framework, build command (\`npm run build\`), and required environment variables (without exposing secret values).
+   - Distinguish **Preview** vs **Production** target.
+   - Trigger deployment and verify the live URL and build status.
+3. **Result:** The web chat UI does not have direct Vercel CLI access, so no deployment was triggered from here.
+4. **Next step:** Confirm whether you want a **Preview** or **Production** deploy, and push to your connected GitHub branch or run \`vercel --prod\` in your project folder.`;
+    }
+
+    // 5. Fitness tools
+    if (/\b(fitness|workout|calorie|bmi|macro|step tracker|exercise plan)\b/.test(lower) && /\b(create|build|make|design|tool|tracker|plan)\b/.test(lower)) {
+      return `1. **Understood:** I understand you want to create a fitness tracking/planning tool ("${text}").
+2. **Plan:**
+   - Clarify target users, platform (web/mobile), and core metrics (workouts, calories, steps, or BMI).
+   - Design clear inputs with unit validation (kg/lbs, cm/ft, kcal) and synthetic sample data.
+   - Include a clear disclaimer that fitness tools support general tracking only and are **not** medical advice.
+3. **Result:** Ready to build your fitness tool specification or React/TypeScript component.
+4. **Next step:** Tell me which **3 core features** you want first (e.g., Workout Log, Calorie/Macro Calculator, Weekly Progress Chart) and I will generate the complete code.`;
+    }
+
+    return null;
+  }
+
+  /**
    * Processes the query with full multi-turn history.
    * Order: arithmetic → percentage → quick keywords → backend API → TF-IDF corpus → companion
    */
@@ -464,6 +526,16 @@ Please type your specific science question for a detailed explanation!`;
         id, role: 'assistant',
         content: `### AURIX Security & Fintech Audit\n\n**Findings:**\n${findings.join('\n')}`,
         timestamp, mode, agent: 'verifier', model
+      };
+    }
+
+    // Agentic Voice & Task Playbooks (WhatsApp, Instagram, Git, Vercel, Fitness)
+    const playbookReply = AgentSupervisor.handleAgenticPlaybook(text, lower);
+    if (playbookReply) {
+      return {
+        id, role: 'assistant',
+        content: playbookReply,
+        timestamp, mode, agent: 'supervisor', model
       };
     }
 
