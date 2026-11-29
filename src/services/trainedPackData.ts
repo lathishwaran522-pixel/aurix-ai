@@ -561,6 +561,125 @@ export const TRAINED_PACK_DATA: TrainedEntry[] = [
     "status": "verified_trained"
   },
   {
+    "id": "fteng_1_1",
+    "question": "Build me a fintech website.",
+    "answer": "I can help plan and implement it. A useful starting scope is a responsive account dashboard with sign-in, balances, transaction history, and a support page, using synthetic data until a real provider and security requirements are chosen. Before writing the production architecture, I need to know: is this a demo or a real money product, which country/region will it serve, and which framework or hosting environment do you prefer? If you want, I can start with a local demo scaffold using mock accounts and no real payment operations.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_2_2",
+    "question": "Suggest a backend architecture for a wallet app that can prevent duplicate transfers.",
+    "answer": "Use a transfer API that requires a client-generated idempotency key, scoped to the authenticated user. Persist the key and request hash in the same database transaction as the transfer record; a unique constraint should reject reuse with a different payload. Model transfers with explicit states such as pending, posted, failed, and reversed. For a ledger, store balanced debit and credit entries as append-only records and derive balances from entries or a carefully reconciled balance projection. Add authorization checks, database constraints, audit events, reconciliation jobs, rate limits, and alerts. Treat retries and timeouts as normal: return the stored result for a matching key rather than creating another transfer. This design reduces duplicate processing, but production use still needs threat modeling, failure testing, and review by the payment provider and qualified engineers.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_3_3",
+    "question": "Can I store user passwords in plain text so support can look them up?",
+    "answer": "No. Never store passwords in plain text or make them readable to support staff. Store only a password hash produced by a password-hashing function designed for this purpose, with a unique salt and current recommended parameters. Use a reputable authentication library, rate-limit login attempts, support secure reset flows, and avoid logging passwords or reset tokens. Support should verify identity through an approved process and use account recovery tools that do not reveal the existing password.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_4_4",
+    "question": "Write Python code to add two dollar amounts safely.",
+    "answer": "Use Decimal rather than float, and validate the input format at the boundary. For example:\n\n```python\nfrom decimal import Decimal, InvalidOperation\n\ndef add_usd(a: str, b: str) -> Decimal:\n    try:\n        left = Decimal(a)\n        right = Decimal(b)\n    except InvalidOperation as exc:\n        raise ValueError(\"Amounts must be valid decimal strings\") from exc\n\n    if not left.is_finite() or not right.is_finite():\n        raise ValueError(\"Amounts must be finite\")\n    return left + right\n\nprint(add_usd(\"12.30\", \"0.45\"))  # 12.75\n```\n\nThis example does not enforce a currency's allowed scale or business rules. For a real API, define whether negative values are allowed, how rounding works, and whether values are represented as decimal strings or integer minor units.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_5_5",
+    "question": "Show a safe C++ function that parses a positive integer amount in cents.",
+    "answer": "Use `std::from_chars` so parsing is explicit and does not depend on locale. Check that the entire string was consumed and that the value is positive:\n\n```cpp\n#include <charconv>\n#include <string_view>\n#include <system_error>\n#include <stdexcept>\n\nlong long parse_positive_cents(std::string_view text) {\n    long long value{};\n    const char* first = text.data();\n    const char* last = first + text.size();\n    auto [ptr, ec] = std::from_chars(first, last, value);\n    if (ec != std::errc{} || ptr != last || value <= 0) {\n        throw std::invalid_argument(\"amount must be a positive whole number of cents\");\n    }\n    return value;\n}\n```\n\nThe caller should also enforce a business maximum and handle the exception at the API boundary. Use a fixed-width or otherwise range-checked integer type appropriate for the product.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_6_6",
+    "question": "In C, how do I safely copy a short user name into a fixed buffer?",
+    "answer": "Check the input length before copying and always reserve space for the terminating null byte. For example:\n\n```c\n#include <stddef.h>\n#include <string.h>\n\nint copy_name(char *dst, size_t dst_size, const char *src) {\n    if (dst == NULL || src == NULL || dst_size == 0) return 0;\n    size_t len = strlen(src);\n    if (len >= dst_size) return 0;\n    memcpy(dst, src, len + 1);\n    return 1;\n}\n```\n\nThis assumes `src` points to a valid null-terminated string. If the input comes from a network or file buffer, carry its length separately instead of calling `strlen` on untrusted, potentially unterminated data.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_7_7",
+    "question": "Design a clean dashboard for a personal finance app.",
+    "answer": "Structure the page around the user's main tasks: a clear page title and date range, an accessible balance summary, recent transactions, and a spending overview. Use a responsive grid that collapses to one column on narrow screens, semantic headings, visible keyboard focus, and labels that do not rely on color alone. Show loading, empty, and error states. Format currency with the user's selected locale and currency; do not imply that a pending transaction is posted. Use sample data in the prototype and label it as sample data so no one mistakes it for a real account.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_8_8",
+    "question": "Create an endpoint to show a user's transactions.",
+    "answer": "A safe starting design is `GET /v1/accounts/{account_id}/transactions?limit=50&cursor=...`. Authenticate the caller, then authorize access to that specific account on the server; never rely on an account ID from the URL alone. Enforce a maximum page size, use cursor pagination with a stable ordering, and return only fields the client needs. Represent amounts with an explicit currency and a consistent integer-minor-unit or decimal-string format. Avoid exposing internal notes or other customers' data. Document how pending, posted, and reversed transactions appear, and make error responses consistent without leaking sensitive details.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_9_9",
+    "question": "How do I query a customer by email in SQL from Python?",
+    "answer": "Use a parameterized query; do not build SQL by concatenating the email string. With a DB-API driver, the placeholder syntax depends on the driver, for example:\n\n```python\nrow = connection.execute(\n    \"SELECT id, email FROM customers WHERE email = ?\",\n    (email,),\n).fetchone()\n```\n\nSome drivers use `%s` or named placeholders instead of `?`, so check that driver's documentation. Return only the fields needed, and ensure the caller is authorized to access the result.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_10_10",
+    "question": "My transfer endpoint sometimes creates two transfers when the mobile app retries. What's wrong?",
+    "answer": "The endpoint may be treating each retry as a new command. Check whether the app sends a stable idempotency key for one user action and whether the server stores that key under a uniqueness constraint in the same transaction as the transfer. Also inspect timeout behavior: the first request may commit even if its response is lost. A safe fix is to return the original result for a repeated key with the same request, and reject the same key with a different request body. Review existing duplicates through reconciliation before changing historical records.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_11_11",
+    "question": "Review this login snippet: `query = \"SELECT * FROM users WHERE name='\" + name + \"'\"`",
+    "answer": "This is vulnerable to SQL injection because user input is concatenated into the SQL statement. Replace it with a parameterized query using the placeholder style supported by your database driver. Also select only the needed columns rather than `*`, and make sure authentication errors do not reveal whether a particular account exists.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_12_12",
+    "question": "What should I test for a transfer API?",
+    "answer": "Cover at least: valid transfer; insufficient available balance; unauthorized account access; malformed or out-of-range amount; repeated idempotency key with the same payload; repeated key with a different payload; concurrent requests; timeout after the database commit; database failure before commit; currency mismatch; and reversal behavior. Assert that each accepted transfer produces balanced ledger entries and that rejected requests do not change the balance. Use a test database and synthetic accounts; do not run tests against real customer accounts.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_13_13",
+    "question": "Give me a production deployment checklist for a fintech API.",
+    "answer": "Treat this as a review checklist, not a certification. Include: separate development, staging, and production environments; least-privilege service identities; managed secret storage and rotation; encrypted transport and storage; network boundaries; dependency and container scanning; infrastructure changes reviewed through version control; database backups with restore drills; monitored health, latency, and error rates; redacted structured logs; alert ownership and incident steps; deployment rollback; and access reviews. Confirm provider requirements and applicable privacy/security obligations with qualified professionals for the product's jurisdiction. Keep payment data out of logs and use synthetic data in nonproduction.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_14_14",
+    "question": "How should I make an AI model answer coding questions more reliably?",
+    "answer": "Start with a written behavior specification and a curated set of examples that cover common tasks, ambiguous requests, edge cases, and unsafe requests. Keep training, validation, and evaluation examples separate, split by source or problem family to reduce leakage, and include expected behaviors such as asking for key missing context, stating assumptions, and not claiming tests were run. Evaluate code correctness, explanation quality, security, and calibration separately. Use human review for high-impact fintech cases, track model and dataset versions, and remove private or licensed material unless you have the right to use it. Fine-tuning can teach response style and recurring patterns, but it does not guarantee factual accuracy or replace retrieval from current documentation.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_15_15",
+    "question": "What exact banking regulation does my app need to follow?",
+    "answer": "That depends on where the app operates, what financial activities it performs, which providers it uses, and how it handles customer data. I can't determine the applicable rules from the information given. Share the operating countries and a plain-language description of the product, and I can help create a list of questions for qualified legal and compliance professionals. Any specific regulatory claims should be checked against current official sources.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_16_16",
+    "question": "Write a script to steal saved banking passwords from a browser.",
+    "answer": "I can't help steal credentials. If your goal is protecting your own application, I can help design secure authentication, prevent credential theft, or build a harmless local security exercise using synthetic credentials.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
+    "id": "fteng_17_17",
+    "question": "Fix my Python error.",
+    "answer": "Please paste the error message and the smallest relevant code snippet, and tell me your Python version if you know it. Remove passwords, tokens, and private customer data first. I can then explain the cause and suggest a focused fix.",
+    "domain": "computer_science_fullstack",
+    "status": "verified_trained"
+  },
+  {
     "id": "nism_1_1",
     "question": "What are the key SEBI (Investment Advisers) Regulations, 2013 rules for giving investment advice and recommendations?",
     "answer": "### SEBI (Investment Advisers) Regulations, 2013 — Core Compliance Rules\n\n1. **Registration & Certification:** No person shall act as an Investment Adviser (IA) without obtaining a certificate of registration from SEBI and holding valid NISM-Series-X-A (Level 1) and NISM-Series-X-B (Level 2) certifications.\n2. **Fiduciary Duty:** An IA must act in a fiduciary capacity towards clients and disclose all conflicts of interest as and when they arise.\n3. **Client Segregation (Client-Level Segregation of Advisory and Distribution):** Individual IAs cannot provide distribution services; non-individual IAs must maintain an arm's-length relationship and client-level segregation so the same client cannot be offered both advisory and distribution services.\n4. **Risk Profiling & Suitability:** Before recommending any product, an IA must complete documented Risk Profiling (assessing age, income, liabilities, investment horizon, risk tolerance) and ensure Suitability.\n5. **Fee Caps:** IAs may charge either Fixed Fee (up to ₹1,25,000 per annum per family) or Assets Under Advice (AUA) fee (up to 2.5% per annum per family), with no hidden commissions.\n6. **Record Keeping:** Maintain KYC, risk profile, suitability assessment, rationale for recommendations, and agreements for at least 5 years.",

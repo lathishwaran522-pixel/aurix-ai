@@ -182,6 +182,36 @@ export class AgentSupervisor {
     // 2. Client-Side Fallback: Deterministic Calculations + Trained Corpus + Grounded Companion
     const text = prompt.trim();
     const lower = text.toLowerCase();
+
+    // 2A. Agentic Code & Fintech Security Auditor
+    if (
+      (lower.includes('review') || lower.includes('audit') || lower.includes('check security') || lower.includes('vulnerability') || lower.includes('sql')) &&
+      (lower.includes('select ') || lower.includes('insert ') || lower.includes('float') || lower.includes('password') || lower.includes("' +") || lower.includes('" +'))
+    ) {
+      const findings: string[] = [];
+      if (/(select|insert|update|delete)\b.*(\+|\bf['"]|%s)/i.test(text)) {
+        findings.push('- **Critical (SQL Injection):** User input is concatenated into SQL. Replace with parameterized queries (`connection.execute("SELECT ... WHERE col = ?", (val,))`).');
+      }
+      if (lower.includes('float') && /(price|amount|usd|inr|balance|money|cent)/.test(lower)) {
+        findings.push('- **High (Binary Float Currency):** Avoid binary `float` for money. Use `Decimal` or integer minor units (cents/paise).');
+      }
+      if (lower.includes('password') && /(plain|text|log|print)/.test(lower)) {
+        findings.push('- **Critical (Credential Exposure):** Never store or log plaintext passwords. Use PBKDF2/Argon2id/bcrypt with a unique salt.');
+      }
+      if (findings.length === 0) {
+        findings.push('- **Check:** Ensure parameterized SQL, server-side authorization checks, and input bounds validation.');
+      }
+      return {
+        id,
+        role: 'assistant',
+        content: `### AURIX Agentic Security & Fintech Audit\n\n**Executed Agent Steps:**\n1. \`[SecurityAuditor]\` Scanned snippet for SQL injection, unsafe float currency, and credential exposure.\n2. \`[RemediationPlanner]\` Generated deterministic security & fintech compliance fixes.\n\n**Findings & Required Fixes:**\n${findings.join('\n')}`,
+        timestamp,
+        mode,
+        agent: 'verifier',
+        model
+      };
+    }
+
     const numbers = (text.match(/[-+]?\d[\d,]*\.?\d*/g) || [])
       .map((n) => parseFloat(n.replace(/,/g, '')))
       .filter((n) => !isNaN(n));
