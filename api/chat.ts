@@ -38,6 +38,7 @@ export default async function handler(req: any, res: any) {
       req.headers['x-gemini-key'] ||
       body.api_keys?.gemini ||
       process.env.GEMINI_API_KEY ||
+      process.env.GEMINI_FALLBACK_KEY ||
       '';
 
     const openaiKey =
@@ -90,9 +91,9 @@ export default async function handler(req: any, res: any) {
       }
     }
 
-    // 2. Gemini
+    // 2. Gemini (try whenever key is available, as primary free fallback)
     if (geminiKey) {
-      const gModel = targetModel.includes('gemini') ? body.model : 'gemini-2.5-flash';
+      const gModel = targetModel.includes('gemini') ? body.model : 'gemini-2.0-flash';
       const contents = cleanHistory.map((m: any) => ({
         role: m.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: m.content }],
