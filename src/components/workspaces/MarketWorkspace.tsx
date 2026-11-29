@@ -8,6 +8,13 @@ export const MarketWorkspace: React.FC = () => {
   const stockData = {
     symbol: 'RELIANCE.NS',
     name: 'Reliance Industries Ltd.',
+    instrumentType: 'Equity (Sample)',
+    currency: 'INR (₹)',
+    exchange: 'NSE',
+    source: 'Static Educational Snapshot (Not Live)',
+    asOfTimestamp: '2026-11-22 15:30:00',
+    timezone: 'IST (UTC+05:30)',
+    marketStatus: 'STALE / SAMPLE DATA — NOT LIVE',
     price: 2984.50,
     change: +34.20,
     changePct: +1.16,
@@ -64,9 +71,18 @@ export const MarketWorkspace: React.FC = () => {
           </p>
         </div>
 
-        <div className="text-[11px] font-mono text-aurix-muted px-3 py-1.5 rounded-xl bg-aurix-card border border-aurix-border">
-          Provider: NSE / BSE Historical Feed • Educational Sandbox
+        <div className="text-[11px] font-mono text-amber-300 px-3 py-1.5 rounded-xl bg-amber-950/40 border border-amber-500/40">
+          Status: {stockData.marketStatus}
         </div>
+      </div>
+
+      {/* Stale / Sample Data Metadata Bar */}
+      <div role="status" className="p-3.5 rounded-2xl bg-amber-950/30 border border-amber-500/30 text-[11px] font-mono text-amber-200 flex flex-wrap gap-x-5 gap-y-1">
+        <span><strong>Source:</strong> {stockData.source}</span>
+        <span><strong>Instrument:</strong> {stockData.instrumentType}</span>
+        <span><strong>Exchange:</strong> {stockData.exchange}</span>
+        <span><strong>Currency:</strong> {stockData.currency}</span>
+        <span><strong>As-of:</strong> {stockData.asOfTimestamp} {stockData.timezone}</span>
       </div>
 
       {/* Stock Overview Card */}

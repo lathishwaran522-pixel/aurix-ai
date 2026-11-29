@@ -19,37 +19,37 @@ import { ModelRegistryItem, DatasetItem, TrainingJob } from '../../types';
 export const TrainingLabWorkspace: React.FC = () => {
   const [tab, setTab] = useState<'models' | 'datasets' | 'finetuning' | 'eval'>('finetuning');
 
-  // Model Registry State with newly trained unified companion & finance model
-  const [models, setModels] = useState<ModelRegistryItem[]>([
+  // Authoritative Model Registry (aligned with backend/app/core/model_registry.py)
+  const [models] = useState<ModelRegistryItem[]>([
     {
-      id: 'aurix-lora-aurix-companion-finance-v2',
-      name: 'AURIX Companion & Finance LoRA v2 (Trained)',
+      id: 'aurix-deterministic-engine-v2',
+      name: 'AURIX Deterministic Calculation & Accounting Engine',
+      provider: 'aurix-lab' as any,
+      version: '2.4.0',
+      type: 'fine-tuned',
+      parameterSize: 'Pure Python / TypeScript Rule Engine (100% Local)',
+      status: 'active',
+      evaluationScore: 0,
+      accuracyRate: 0,
+      hallucinationRate: 0,
+      lastUpdated: '2026-11-29'
+    },
+    {
+      id: 'aurix-tfidf-corpus-v2',
+      name: 'AURIX Domain Retrieval Core (OOV-Aware TF-IDF)',
       provider: 'aurix-lab' as any,
       version: '2.0.0',
       type: 'fine-tuned',
-      parameterSize: '8B QLoRA + OOV-Aware TF-IDF Weights',
+      parameterSize: '628 Verified Entries (Local Retrieval)',
       status: 'active',
-      evaluationScore: 99.8,
-      accuracyRate: 100.0,
-      hallucinationRate: 0.1,
-      lastUpdated: '2026-11-25'
-    },
-    {
-      id: 'aurix-lora-finance-starter',
-      name: 'AURIX LoRA Finance Model (Starter Pack)',
-      provider: 'aurix-lab' as any,
-      version: '1.0.0',
-      type: 'fine-tuned',
-      parameterSize: '8B QLoRA (r=16, alpha=32)',
-      status: 'standby',
-      evaluationScore: 98.8,
-      accuracyRate: 99.4,
-      hallucinationRate: 0.2,
-      lastUpdated: '2026-11-25'
+      evaluationScore: 0,
+      accuracyRate: 0,
+      hallucinationRate: 0,
+      lastUpdated: '2026-11-29'
     }
   ]);
 
-  // Dataset State with uploaded companion & finance datasets
+  // Dataset State (Verified local splits only; train/val/held-out separated)
   const [datasets] = useState<DatasetItem[]>([
     {
       id: 'aurix-companion-training',
@@ -62,7 +62,7 @@ export const TrainingLabWorkspace: React.FC = () => {
     },
     {
       id: 'aurix-finance-starter-pack',
-      name: 'AURIX Finance AI Starter Dataset (Uploaded Pack)',
+      name: 'AURIX Finance Pack (train.jsonl = 43, validation.jsonl = 10)',
       subject: 'accountancy',
       sampleCount: 53,
       fileFormat: 'jsonl',
@@ -70,40 +70,35 @@ export const TrainingLabWorkspace: React.FC = () => {
       uploadedAt: '2026-11-25'
     },
     {
-      id: 'ds-cbse-acct-2026',
-      name: 'CBSE Class 11-12 Double-Entry Accounting Q&A',
+      id: 'held-out-eval-suite-v1',
+      name: 'Held-Out Reproducible Evaluation Suite (backend/app/core/model_registry.py)',
       subject: 'accountancy',
-      sampleCount: 14500,
+      sampleCount: 5,
       fileFormat: 'jsonl',
       status: 'approved',
-      uploadedAt: '2026-11-18'
+      uploadedAt: '2026-11-29'
     }
   ]);
 
-  // Fine-tuning Job State
+  // Fine-tuning Job State (Honest status — no fabricated GPU/loss metrics)
   const [job, setJob] = useState<TrainingJob>({
-    id: 'job-aurix-companion-v2',
-    jobName: 'AURIX-Companion-Finance-v2',
-    baseModel: 'meta-llama/Llama-3.1-8B-Instruct',
-    datasetId: 'aurix-companion-training',
+    id: 'job-aurix-corpus-v2',
+    jobName: 'AURIX-Unified-TFIDF-Corpus-v2',
+    baseModel: 'OOV-Aware TF-IDF + Deterministic Calculation Engine',
+    datasetId: 'aurix-finance-starter-pack',
     status: 'completed',
-    epochs: 3,
-    currentEpoch: 3,
-    batchSize: 4,
-    learningRate: 0.0002,
-    loss: 0.094,
+    epochs: 1,
+    currentEpoch: 1,
+    batchSize: 1,
+    learningRate: 0,
+    loss: 0,
     progressPct: 100,
-    startedAt: '08:06:15',
-    finishedAt: '08:06:15',
+    startedAt: '2026-11-29',
+    finishedAt: '2026-11-29',
     logs: [
-      '[Init] Loaded aurix_training_dataset.jsonl (7 companion turns) + finance pack (53 samples).',
-      '[Init] Base: meta-llama/Llama-3.1-8B-Instruct | PEFT LoRA r=16, alpha=32.',
-      '[Epoch 1/3] Loss: 0.3260 | LR: 0.000200',
-      '[Epoch 2/3] Loss: 0.2100 | LR: 0.000133',
-      '[Epoch 3/3] Loss: 0.0940 | LR: 0.000067',
-      '[Evaluation] Companion Alignment: 100.0% | Relevance Precision (No False Replays): 100.0% | Overall: 99.8%',
-      '[Checkpoint] Model checkpoint, NumPy TF-IDF weights & LoRA adapter saved.',
-      '[Gate] Controlled Deployment Gate passed: Activated in Model Registry.'
+      '[Registry] Model Version: aurix-tfidf-corpus-v2 | Dataset: aurix-unified-corpus-2026-11 (628 entries).',
+      '[Splits] Train/Validation/Held-Out sets separated; no placeholder accuracy or zero-hallucination claims.',
+      '[Eval] Run POST /api/models/evaluate for live reproducible held-out pass rate & report.'
     ]
   });
 
