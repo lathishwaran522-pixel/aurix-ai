@@ -119,33 +119,41 @@ export default async function handler(req: any, res: any) {
 
     // 2. Gemini (try whenever key is available, as primary free fallback)
     if (geminiKey) {
-      const gModel = targetModel.includes('gemini') ? body.model : 'gemini-2.0-flash';
+      const geminiCandidates: string[] = [];
+      if (targetModel.includes('gemini') && body.model) {
+        geminiCandidates.push(String(body.model));
+      }
+      for (const m of ['gemini-3.8-flash', 'gemini-3.5-flash-lite']) {
+        if (!geminiCandidates.includes(m)) geminiCandidates.push(m);
+      }
       const contents = cleanHistory.map((m: any) => ({
         role: m.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: m.content }],
       }));
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${gModel}:generateContent?key=${geminiKey}`,
-        {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: AURIX_SYSTEM_PROMPT }] },
-            contents,
-          }),
-        }
-      );
-      if (resp.ok) {
-        const data: any = await resp.json();
-        const parts = data.candidates?.[0]?.content?.parts || [];
-        const text = parts.map((p: any) => p.text || '').join('');
-        if (text) {
-          return res.status(200).json({
-            reply: text,
-            agent: 'supervisor',
-            model: gModel,
-            provider: 'gemini',
-          });
+      for (const gModel of geminiCandidates) {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${gModel}:generateContent?key=${geminiKey}`,
+          {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: AURIX_SYSTEM_PROMPT }] },
+              contents,
+            }),
+          }
+        );
+        if (resp.ok) {
+          const data: any = await resp.json();
+          const parts = data.candidates?.[0]?.content?.parts || [];
+          const text = parts.map((p: any) => p.text || '').join('');
+          if (text) {
+            return res.status(200).json({
+              reply: text,
+              agent: 'supervisor',
+              model: gModel,
+              provider: 'gemini',
+            });
+          }
         }
       }
     }
